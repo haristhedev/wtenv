@@ -1,0 +1,58 @@
+{
+  "name": "wtenv",
+  "version": "0.1.0",
+  "description": "Make every new git worktree ready to run: env files, ports, database, Compose namespace and dependencies.",
+  "keywords": [
+    "git",
+    "worktree",
+    "cli",
+    "postgres",
+    "redis",
+    "docker-compose",
+    "env"
+  ],
+  "author": "haristhedev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haristhedev/wtenv.git"
+  },
+  "homepage": "https://github.com/haristhedev/wtenv#readme",
+  "bugs": "https://github.com/haristhedev/wtenv/issues",
+  "type": "module",
+  "bin": {
+    "wtenv": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --exclude test/integration.test.ts",
+    "test:integration": "npm run build && vitest run test/integration.test.ts",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  },
+  "dependencies": {
+    "commander": "^13.1.0",
+    "execa": "^9.6.1",
+    "pg": "^8.23.1",
+    "proper-lockfile": "^4.1.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/pg": "^8.23.1",
+    "@types/proper-lockfile": "^4.1.4",
+    "tsup": "^8.5.1",
+    "typescript": "~5.9",
+    "vitest": "^4.1.12"
+  }
+}
