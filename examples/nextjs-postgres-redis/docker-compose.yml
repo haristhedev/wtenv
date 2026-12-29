@@ -1,0 +1,16 @@
+# One Postgres and one Redis for the machine. Worktrees share these servers and
+# get their own database and Redis database number on them.
+name: wtenv-example-services
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: myapp
+    ports:
+      - '127.0.0.1:${PG_PORT:-5432}:5432'
+  redis:
+    image: redis:7
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'

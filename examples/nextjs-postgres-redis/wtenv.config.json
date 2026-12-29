@@ -1,0 +1,8 @@
+{
+  "copy": [".env", ".env.local"],
+  "ports": { "count": 10, "range": [4000, 4999], "env": ["PORT"] },
+  "postgres": { "url": "postgres://localhost:5432/myapp", "env": "DATABASE_URL" },
+  "redis": { "env": "REDIS_URL" },
+  "compose": false,
+  "install": "auto"
+}

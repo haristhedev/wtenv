@@ -1,0 +1,17 @@
+{
+  "name": "wtenv-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "db:seed": "node --env-file=.env seed.js"
+  },
+  "dependencies": {
+    "ioredis": "^6.2.0",
+    "next": "^16.5.3",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
