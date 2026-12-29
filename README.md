@@ -22,13 +22,11 @@ wtenv runs on your machine only. It works with any tool that runs
 
 ## Install
 
-After the first npm release:
-
 ```bash
 npm install -g wtenv
 ```
 
-Until then, run it from source:
+To run it from source instead:
 
 ```bash
 git clone https://github.com/haristhedev/wtenv.git && cd wtenv && npm ci && npm run build && npm link
@@ -172,8 +170,10 @@ create databases:
 WTENV_TEST_POSTGRES=postgres://user:password@localhost:5432/postgres npm run test:integration
 ```
 
-Pushing a `v*` tag publishes to npm. It needs an `NPM_TOKEN` repository secret,
-and npm provenance needs the repository to be public.
+To release, raise the version with `npm version` and push the tag. The release
+workflow publishes to npm through
+[trusted publishing](https://docs.npmjs.com/trusted-publishers), with
+provenance and no stored token.
 
 ## License
 
