@@ -114,6 +114,21 @@ describe.skipIf(!adminUrl)('worktrees against a real Postgres', () => {
     expect(await query(`${dbName}_wt_fix_bug`, 'SELECT count(*)::int AS n FROM users')).toEqual([{ n: 2 }]);
   });
 
+  it('skips only the install when asked and already set up', async () => {
+    const tree = join(dir, 'fix-bug');
+    const config = join(tree, 'wtenv.config.json');
+    const original = read(config);
+    writeFileSync(config, JSON.stringify({ ...JSON.parse(original), install: 'echo installing' }));
+    try {
+      const skipped = await run(tree, process.execPath, [cli, 'up', '--if-needed']);
+      expect(skipped.all).not.toContain('installing');
+      const full = await run(tree, process.execPath, [cli, 'up']);
+      expect(full.all).toContain('installing');
+    } finally {
+      writeFileSync(config, original);
+    }
+  });
+
   it('refreshes the template while the dev database is in use', async () => {
     const client = new pg.Client({ connectionString: url(dbName) });
     await client.connect();

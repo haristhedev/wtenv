@@ -14,7 +14,7 @@ import { createDatabase, databaseName, withDatabase } from './steps/postgres.js'
 import { allocateRedis, withRedisDb } from './steps/redis.js';
 
 /** Claims ports, names and a Redis database for this worktree, reusing any it already has. */
-async function reserve(repo: Repo, config: Config, urls: { pg?: string; redis?: string }): Promise<Entry> {
+async function reserve(repo: Repo, config: Config, urls: { pg?: string; redis?: string }): Promise<{ entry: Entry; wasReady: boolean }> {
   const name = slug(basename(repo.root));
   const branch = repo.worktrees.find((w) => w.path === repo.root)?.branch;
 
@@ -24,6 +24,7 @@ async function reserve(repo: Repo, config: Config, urls: { pg?: string; redis?: 
     if (!entry) {
       entry = { repo: repo.id, path: repo.root, name, status: 'setting-up' };
     }
+    const wasReady = entry.status === 'ready';
     entry.branch = branch;
     entry.status = 'setting-up';
     entry.ports ??= await allocatePorts(config.ports, others);
@@ -43,7 +44,7 @@ async function reserve(repo: Repo, config: Config, urls: { pg?: string; redis?: 
     }
 
     if (!registry.entries.includes(entry)) registry.entries.push(entry);
-    return structuredClone(entry);
+    return { entry: structuredClone(entry), wasReady };
   });
 }
 
@@ -54,7 +55,8 @@ function setStatus(entry: Entry, status: Entry['status']): Promise<void> {
   });
 }
 
-export async function up(cwd: string): Promise<void> {
+/** With ifNeeded, a worktree that is already set up keeps its installed dependencies. */
+export async function up(cwd: string, { ifNeeded = false } = {}): Promise<void> {
   const repo = await openRepo(cwd);
   if (repo.isMain) {
     log('this is the main worktree, which keeps its own settings. Nothing to do.');
@@ -69,7 +71,7 @@ export async function up(cwd: string): Promise<void> {
     redisUrl = mainUrl(repo.main, config.copy, config.redis.env) ?? 'redis://localhost:6379';
   }
 
-  const entry = await reserve(repo, config, { pg: pgUrl, redis: redisUrl });
+  const { entry, wasReady } = await reserve(repo, config, { pg: pgUrl, redis: redisUrl });
   try {
     const files = await copyEnvFiles(repo.main, repo.root, config.copy);
 
@@ -93,7 +95,7 @@ export async function up(cwd: string): Promise<void> {
       log(`database ${entry.database} ${result}`);
     }
 
-    const installed = await install(repo.root, config.install);
+    const installed = ifNeeded && wasReady ? undefined : await install(repo.root, config.install);
     if (installed) log(`ran ${installed}`);
 
     await setStatus(entry, 'ready');

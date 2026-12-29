@@ -30,7 +30,8 @@ program
 program
   .command('up')
   .description('set up the current worktree')
-  .action(() => up(process.cwd()));
+  .option('--if-needed', 'skip the dependency install when the worktree is already set up')
+  .action((options: { ifNeeded?: boolean }) => up(process.cwd(), options));
 
 program
   .command('ls')

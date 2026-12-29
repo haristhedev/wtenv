@@ -6,28 +6,11 @@ project and its dependencies installed.
 
 Two worktrees, two databases, no clashes:
 
-```text
-$ git worktree add ../feature-auth -b feature-auth
-wtenv: ports 4000-4009
-wtenv: database myapp_wt_feature_auth created
-wtenv: ran npm ci --prefer-offline
-wtenv: worktree is ready
-
-$ git worktree add ../fix-billing -b fix-billing
-wtenv: ports 4010-4019
-wtenv: database myapp_wt_fix_billing created
-wtenv: ran npm ci --prefer-offline
-wtenv: worktree is ready
-
-$ wtenv ls
-WORKTREE               BRANCH        PORTS      DATABASE               REDIS  STATUS
-/code/myapp            main          -          -                      -      main
-/code/feature-auth     feature-auth  4000-4009  myapp_wt_feature_auth  1      ready
-/code/fix-billing      fix-billing   4010-4019  myapp_wt_fix_billing   2      ready
-```
+![Creating two worktrees, each with its own ports, database and Redis number](docs/demo.png)
 
 wtenv runs on your machine only. It works with any tool that runs
-`git worktree add` with a checkout: plain git, editors and coding agents.
+`git worktree add` with git hooks on. For tools that turn hooks off, see
+[Tools that skip git hooks](#tools-that-skip-git-hooks).
 
 ## Requirements
 
@@ -66,12 +49,25 @@ the config, then create worktrees as usual.
 git worktree add ../feature-auth -b feature-auth
 ```
 
+## Tools that skip git hooks
+
+Some editors and coding agents switch git hooks off while they create a
+worktree, so `wtenv init` alone is not enough for them. Have the tool run this
+command from its session start hook or worktree setup script:
+
+```bash
+wtenv up --if-needed
+```
+
+In the main worktree it does nothing. In a new worktree it does the full setup,
+and later runs skip the dependency install.
+
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `wtenv init` | Writes the config file and installs the git hook. |
-| `wtenv up` | Sets up the current worktree. The hook runs it, and you can too. |
+| `wtenv up` | Sets up the current worktree. The hook runs it, and you can too. `--if-needed` skips reinstalling. |
 | `wtenv ls` | Lists worktrees with their ports, database and status. |
 | `wtenv prune` | Removes databases, containers and ports of deleted worktrees. |
 | `wtenv snapshot` | Refreshes the template database from your dev database. |
