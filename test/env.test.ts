@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readValue, rewrite } from '../src/steps/env.js';
-import { withDatabase } from '../src/steps/postgres.js';
+import { portableDump, withDatabase } from '../src/steps/postgres.js';
 
 describe('env files', () => {
   it('changes only the named keys and keeps quotes, comments and export', () => {
@@ -19,6 +19,15 @@ describe('env files', () => {
   it('keeps the credentials and options of a database URL', () => {
     expect(withDatabase('postgres://u:p%40ss@db:5433/app?sslmode=require', 'app_wt_x')).toBe(
       'postgres://u:p%40ss@db:5433/app_wt_x?sslmode=require',
+    );
+  });
+});
+
+describe('database dumps', () => {
+  it('drops the setting older servers reject, but not the same text in data', () => {
+    const data = 'COPY t FROM stdin;\nSET transaction_timeout = 0;\n';
+    expect(portableDump(`SET lock_timeout = 0;\nSET transaction_timeout = 0;\n${data}`)).toBe(
+      `SET lock_timeout = 0;\n${data}`,
     );
   });
 });

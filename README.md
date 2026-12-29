@@ -122,7 +122,7 @@ lock, so worktrees created at the same moment do not collide.
 to, and creates `myapp_wt_<name>` from it. The template is built on first use.
 Run `wtenv snapshot` after you change the dev database. If the dev database is
 in use, wtenv does not disconnect anyone: it copies with `pg_dump` and
-`pg_restore`, which then need to be installed. The database user needs
+`psql`, which then need to be installed. The database user needs
 permission to create databases.
 
 **Redis.** Each worktree gets its own database number from 0 to 15, skipping the

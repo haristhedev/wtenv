@@ -41,14 +41,20 @@ async function drop(client: pg.Client, name: string): Promise<void> {
   await client.query(`DROP DATABASE IF EXISTS ${quote(name)} WITH (FORCE)`);
 }
 
+/**
+ * pg_dump 17 and later set transaction_timeout, which older servers reject.
+ * Only the first match is removed: it is in the preamble, before any data.
+ */
+export const portableDump = (sql: string) => sql.replace(/^SET transaction_timeout = 0;\n/m, '');
+
 async function copyByDump(url: string, source: string, target: string): Promise<void> {
-  const dump = execa('pg_dump', ['--format=custom', '--no-owner', withDatabase(url, source)], {
-    encoding: 'buffer',
+  const { stdout } = await execa('pg_dump', ['--no-owner', withDatabase(url, source)], {
+    encoding: 'utf8',
     maxBuffer: Infinity,
+    stripFinalNewline: false,
   });
-  const { stdout } = await dump;
-  await execa('pg_restore', ['--no-owner', '--exit-on-error', '--dbname', withDatabase(url, target)], {
-    input: stdout,
+  await execa('psql', ['-X', '-q', '-v', 'ON_ERROR_STOP=1', '--dbname', withDatabase(url, target)], {
+    input: portableDump(stdout),
   });
 }
 
